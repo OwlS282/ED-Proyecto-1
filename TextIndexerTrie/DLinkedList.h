@@ -22,7 +22,7 @@ public:
 		//creacion de los nodos
 		current = head = new DNode<E>(nullptr, nullptr);
 		tail = new DNode<E>(nullptr, head);
-		//
+		head->next = tail;
 		size = 0;
 	}
 
@@ -78,7 +78,7 @@ public:
 	E getElement() {
 		if (size == 0)
 			throw runtime_error("Error, list is empty.");
-		if (current == tail)
+		if (current->next == tail)
 			throw runtime_error("Error, not current element.");
 		return current->next->element;
 	}
