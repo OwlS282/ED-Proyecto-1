@@ -10,12 +10,14 @@
     <Filter Include="src\logic">
       <UniqueIdentifier>{e823e459-3b70-45fd-bb69-f2fafabfdaf8}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\control">
+    <Filter Include="src\services">
       <UniqueIdentifier>{4395b3c1-5454-41a5-ba93-a69d8db9dd8b}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\other">
-      <UniqueIdentifier>{a5f39089-8d62-4f59-9238-0e3daf779602}</UniqueIdentifier>
-    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="TextIndexerTrie.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="List.h">
@@ -51,16 +53,5 @@
     <ClInclude Include="DNode.h">
       <Filter>src\structures</Filter>
     </ClInclude>
-    <ClInclude Include="BSTDictionary.h">
-      <Filter>src\structures</Filter>
-    </ClInclude>
-    <ClInclude Include="BSTree.h">
-      <Filter>src\other</Filter>
-    </ClInclude>
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="TextIndexerTrie.cpp">
-      <Filter>src</Filter>
-    </ClCompile>
   </ItemGroup>
 </Project>
