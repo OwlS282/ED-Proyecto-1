@@ -1,7 +1,0 @@
-<Solution>
-  <Configurations>
-    <Platform Name="x64" />
-    <Platform Name="x86" />
-  </Configurations>
-  <Project Path="TextIndexer/TextIndexer.vcxproj" Id="6f6507e9-f0d1-4d53-87e4-9d7ae76c6f41" />
-</Solution>
