@@ -98,9 +98,14 @@ public:
             }
         }
 
-        std::cout << "\n" << heap.getMax().key << ": " << heap.removeMax().value;
-        std::cout << "\n" << heap.getMax().key << ": " << heap.removeMax().value;
-        std::cout << "\n" << heap.getMax().key << ": " << heap.removeMax().value;
+        DLinkedList<Pair<int, std::string>>* tops = dynamic_cast<DLinkedList<Pair<int, std::string>>*>(heap.getTop(500));
+        tops->goToStart();
+        while (!tops->atEnd()) {
+            Pair<int, std::string> p = tops->getElement();
+            std::cout << "\n" << p.key << " - " << p.value;
+            tops->next();
+        }
+        delete tops;
 
         // Fin Testing.
     }

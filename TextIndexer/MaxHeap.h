@@ -104,6 +104,23 @@ public:
 		return result;
 	}
 
+	List<E>* getTop(int q) {  // muy simple. Puede mejorarse.
+		List<E>* res = new DLinkedList<E>();
+		if (q > this->size) { throw runtime_error("Error, beyond size of the Heap."); }
+		
+		for (int i = 0; i < q; i++) {
+			res->append(this->removeMax());
+		}
+		res->goToStart();
+		while (!res->atEnd()) {
+			E elem = res->getElement();
+			this->insert(elem);
+			res->next();
+		}
+
+		return res;
+	}
+
 	void clear() {
 		size = 0;
 	}
