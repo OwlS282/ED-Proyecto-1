@@ -15,7 +15,7 @@ private:
 	TrieNode* findNode(const string& s) {
 		TrieNode* node = root;
 		for (size_t i = 0; i < s.size(); i++) {
-			node = node->getChild((unsigned char)s[i]);
+			node = node->getChild(rankOf(s[i]));
 			if (node == nullptr)
 				return nullptr;
 		}
@@ -30,7 +30,7 @@ private:
 		chars->goToStart();
 		nodes->goToStart();
 		while (!chars->atEnd()) {
-			current.push_back((char)chars->getElement());
+			current.push_back((char)letterAt(chars->getElement()));
 			getMatchesAux(nodes->getElement(), current, result);
 			current.pop_back();
 			chars->next();
@@ -51,7 +51,7 @@ private:
 		chars->goToStart();
 		nodes->goToStart();
 		while (!chars->atEnd()) {
-			current.push_back((char)chars->getElement());
+			current.push_back((char)letterAt(chars->getElement()));
 			getMatchesByLengthAux(nodes->getElement(), current, length, result);
 			current.pop_back();
 			chars->next();
@@ -65,6 +65,28 @@ public:
 	Trie() { root = new TrieNode(); }
 	~Trie() { delete root; }
 
+	static const int ALPHABET_SIZE = 33;
+	static const int NOT_A_LETTER = 255;
+	static unsigned char letterAt(int rank) {
+		static const unsigned char ALPHABET[ALPHABET_SIZE] = {
+			'a', 0xE1, 'b', 'c', 'd', 'e', 0xE9, 'f', 'g', 'h', 'i', 0xED,
+			'j', 'k', 'l', 'm', 'n', 0xF1, 'o', 0xF3, 'p', 'q', 'r', 's',
+			't', 'u', 0xFA, 0xFC, 'v', 'w', 'x', 'y', 'z'
+		};
+		return ALPHABET[rank];
+	}
+	static unsigned char rankOf(char c) {
+		// tecnicamente se puede hacer mas rapido al revisar cada bit del byte de char (256 valores)
+		// y solo modificamos los primeros i <= ALPHABET_SIZE a tener el rank = i. Los demas == -1.
+		// En practica, da igual.
+		for (int i = 0; i < ALPHABET_SIZE; i++) {
+			if (letterAt(i) == (unsigned char)c) {
+				return (unsigned char)i;
+			}
+		}
+		return NOT_A_LETTER;
+	}
+
 	Trie(const Trie&) = delete;
 	void operator=(const Trie&) = delete;
 
@@ -72,22 +94,23 @@ public:
 	void insert(const string& word, int line) {
 		if (word.empty())
 			throw runtime_error("Error, empty word.");
+
 		TrieNode* last = findNode(word);
 		if (last != nullptr && last->getIsFinal()) {
-			last->addLine(line);
+			last->addOccurence(line);
 			return;
 		}
 		TrieNode* node = root;
 		node->increaseCount();
 		for (size_t i = 0; i < word.size(); i++) {
-			unsigned char c = (unsigned char)word[i];
+			unsigned char c = rankOf(word[i]);
 			if (!node->contains(c))
 				node->addChild(c);
 			node = node->getChild(c);
 			node->increaseCount();
 		}
 		node->setIsFinal(true);
-		node->addLine(line);
+		node->addOccurence(line);
 	}
 
 	bool containsWord(const string& word) {
@@ -114,7 +137,7 @@ public:
 		TrieNode* node = root;
 		node->decreaseCount();
 		for (size_t i = 0; i < word.size(); i++) {
-			unsigned char c = (unsigned char)word[i];
+			unsigned char c = rankOf(word[i]);
 			TrieNode* child = node->getChild(c);
 			child->decreaseCount();
 			if (child->getPrefixCount() == 0) {

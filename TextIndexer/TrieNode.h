@@ -7,14 +7,18 @@ public:
 	int prefixCount;
 	bool isFinal;
 	//unsigned sirve para evitar que ñ o tildes y evitar que se conviertan en numeros negativos
-	Dictionary<unsigned char, TrieNode*>* children; 
+	Dictionary<unsigned char, TrieNode*>* children;
 	List<int>* lines;
+	int frequency;
+	int lastSeenLine;
 
 	TrieNode() {
 		prefixCount = 0;
 		isFinal = false;
 		children = nullptr;
 		lines = nullptr; //wordLines
+		lastSeenLine = 0;
+		frequency = 0;
 	}
 	~TrieNode() {
 		if (children != nullptr) { //nodes = childNodes 
@@ -38,7 +42,7 @@ public:
 	int getPrefixCount() {
 		return prefixCount;
 	}
-	void setPrefixCount(int value) { 
+	void setPrefixCount(int value) {
 		prefixCount = value;
 	}
 	void increaseCount() {
@@ -59,11 +63,11 @@ public:
 			children = new AVLDictionary<unsigned char, TrieNode*>();
 		children->insert(child, new TrieNode());
 	}
-	void removeChild(char childTemp) {
+	void removeChild(unsigned char childTemp) {
 		TrieNode* child = children->remove(childTemp);
 		delete child;
 	}
-	TrieNode* getChild(char child) {
+	TrieNode* getChild(unsigned char child) {
 		if (children == nullptr)
 			return nullptr;
 		if (!children->contains(child))
@@ -80,10 +84,28 @@ public:
 			return new DLinkedList<TrieNode*>();
 		return children->getValues();
 	}
-	void addLine(int line) {
+
+	// Aumenta la frecuencia de la palabra. Si en esta linea no se ha agregado la palabra, se agrega la linea.
+	void addOccurence(int line) {
+		this->frequency++;
+		if (lastSeenLine == line) {
+			return;
+		}
+
 		if (lines == nullptr)
 			lines = new DLinkedList<int>();
 		lines->append(line);
+		lastSeenLine = line;
+	}
+	void addLine(int line) {
+		if (lastSeenLine == line) {
+			return;
+		}
+
+		if (lines == nullptr)
+			lines = new DLinkedList<int>();
+		lines->append(line);
+		lastSeenLine = line;
 	}
 
 	List<int>* getLines() {
@@ -91,6 +113,7 @@ public:
 	} // puede ser nullptr
 
 	int getFrequency() {
-		return lines == nullptr ? 0 : lines->getSize();
+		return this->frequency;
+		//return lines == nullptr ? 0 : lines->getSize();
 	}
 };

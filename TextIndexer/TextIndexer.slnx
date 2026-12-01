@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="TextIndexer.vcxproj" />
+  <Project Path="TextIndexer.vcxproj" Id="d01643e4-2394-4262-a695-cddd073bf51c" />
 </Solution>
