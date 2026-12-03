@@ -122,7 +122,7 @@ public:
 
 	bool containsPrefix(const string& prefix) {
 		if (prefix.empty())
-			throw runtime_error("Eerror, empty prefix.");
+			throw runtime_error("Error, empty prefix.");
 		return findNode(prefix) != nullptr;
 	}
 

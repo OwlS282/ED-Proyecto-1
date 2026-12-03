@@ -7,23 +7,22 @@
 #include "MaxHeap.h"
 #include "Pair.h"
 
-class BookParser
-{
+class BookParser {
 private:
     char toLowercase(char c) {
         switch (static_cast<unsigned char>(c)) {
-        case 0xC1: return static_cast<char>(0xE1); // Á -> á
-        case 0xC9: return static_cast<char>(0xE9); // É -> é
-        case 0xCD: return static_cast<char>(0xED); // Í -> í
-        case 0xD1: return static_cast<char>(0xF1); // Ñ -> ñ
-        case 0xD3: return static_cast<char>(0xF3); // Ó -> ó
-        case 0xDA: return static_cast<char>(0xFA); // Ú -> ú
-        case 0xDC: return static_cast<char>(0xFC); // Ü -> ü
+        case 0xC1: return static_cast<char>(0xE1); // Ã -> Ã¡
+        case 0xC9: return static_cast<char>(0xE9); // Ã‰ -> Ã©
+        case 0xCD: return static_cast<char>(0xED); // Ã -> Ã­
+        case 0xD1: return static_cast<char>(0xF1); // Ã‘ -> Ã±
+        case 0xD3: return static_cast<char>(0xF3); // Ã“ -> Ã³
+        case 0xDA: return static_cast<char>(0xFA); // Ãš -> Ãº
+        case 0xDC: return static_cast<char>(0xFC); // Ãœ -> Ã¼
         default:
             if (c >= 'A' && c <= 'Z')
                 return c + ('a' - 'A');
             return c;
-        }
+        }   
     }
 
     void fillHeap(Trie& tree, MaxHeap<Pair<int, std::string>>& heap) {
@@ -40,6 +39,35 @@ private:
     }
 
 public:
+    void loadIgnoreFile(const std::string& path, Trie& ignored) {
+        std::ifstream f(path);
+        if (!f.is_open()) {
+            std::cout << "Unable to open ignore file.\n";
+            return;
+        }
+        ignored.clear();
+        std::string line, word;
+        while (std::getline(f, line)) {
+            for (char c : line) {
+                c = this->toLowercase(c);
+                if (Trie::rankOf(c) == Trie::NOT_A_LETTER) {
+                    if (!word.empty()) {
+                        ignored.insert(word, 0);
+                        word.clear();
+                    }
+                }
+                else {
+                    word += c;
+                }
+            }
+            if (!word.empty()) {
+                ignored.insert(word, 0);
+                word.clear();
+            }
+        }
+        f.close();
+    }
+
     void parseFile(const std::string& filePath, Trie& tree, MaxHeap<Pair<int, std::string>>& heap) {
         std::ifstream file(filePath);
 

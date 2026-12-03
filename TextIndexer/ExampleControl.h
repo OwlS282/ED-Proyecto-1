@@ -1,5 +1,4 @@
 #pragma once
-class ExampleControl
-{
+class ExampleControl {
 };
 
