@@ -18,7 +18,6 @@ Fecha de entrega : 01 / 12 / 2026
 Clase: TextIndexer (main)
 	........
 */
-
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -34,6 +33,7 @@ using std::cout;
 using std::string;
 using std::cin;
 using std::runtime_error;
+using std::ofstream;
 
 
 void mensajeBienvenida()
@@ -163,21 +163,6 @@ string crearArchivo()
 	strftime(buffer, sizeof(buffer), "%Y-%m-%d_%H_%M_%S.txt", &t); // nos permite formatear la fecha
 	return string(buffer); 	   									  // return del nombre
 }
-char toLowercase(char c) {
-	switch (static_cast<unsigned char>(c)) {
-	case 0xC1: return static_cast<char>(0xE1); // Á -> á
-	case 0xC9: return static_cast<char>(0xE9); // É -> é
-	case 0xCD: return static_cast<char>(0xED); // Í -> í
-	case 0xD1: return static_cast<char>(0xF1); // Ñ -> ñ
-	case 0xD3: return static_cast<char>(0xF3); // Ó -> ó
-	case 0xDA: return static_cast<char>(0xFA); // Ú -> ú
-	case 0xDC: return static_cast<char>(0xFC); // Ü -> ü
-	default:
-		if (c >= 'A' && c <= 'Z')
-			return c + ('a' - 'A');
-		return c;
-	}
-}
 string pedirString()
 {
 	string elemento = " ";
@@ -192,75 +177,166 @@ string pedirString()
 	}
 	return elemento;
 }
+int obteneropcion4()
+{
+	int op = 0;
+	string basura;
+	cout << "Las opciones a realizar son: " << endl;
+	cout << "1.  Conseguir TOP de palabras." << endl;
+	cout << "2.  Regresar al menu principal" << endl;
+	while (op > 2 || op < 1)
+	{
+		cout << "Digite el numero designado a su eleccion: " << endl;
+		if (!(cin >> op))
+		{
+			cin.clear();
+			getline(cin, basura);
+			cout << "Por favor limitese a digitar alguno de los caracteres solicitados." << endl;
+			op = 0;
+			continue;
+		}
+		getline(cin, basura);
+		if (op > 2 || op < 1)
+			cout << "Por favor limitese a digitar alguno de los caracteres solicitados." << endl;
+	}
+	return op;
+}
+void ImprimirOpcion1(ostream& modo, List<string>* listaPrex, IndexerControl& control, bool completo)
+{
+	if (listaPrex->getSize() == 0)
+		modo << "No se encontraron coincidencias." << endl;
+	else
+	{
+		listaPrex->goToStart();
+		TrieNode* palabra;
+		while (!listaPrex->atEnd())
+		{
+			palabra = control.getWordNode(listaPrex->getElement());
+			modo << listaPrex->getElement() << ":" << palabra->getFrequency() << endl;
+			if (completo)
+			{
+				cout << "Linea: " << palabra->getLines() << endl;
+			}
+			listaPrex->next();
+		}
+	}
+}
+void ImprimirOpcion2(ostream& modo, TrieNode*& coincidencia, IndexerControl& control, bool completo)
+{
+	if (coincidencia == nullptr)
+		modo << "No se encontraron coincidencias." << endl;
+	else
+	{
+		modo << "La frecuencia de aparicion de la palabra es: " << coincidencia->getFrequency() << endl;
+		modo << "Las lineas donde aparece son: " << endl;
+		List<int>* lineas;
+		lineas = coincidencia->getLines();
+		lineas->goToStart();
+		while (!lineas->atEnd())
+		{
+			modo << "linea:  " << lineas->getElement() << endl;
+			if (completo)
+			{
+				modo << "'" << control.getLine((lineas->getElement())) << "'" << endl;
+			}
+			lineas->next();
+		}
+	}
+}
+void ImprimirOpcion3(ostream& modo, List<string>*& coincidencias, IndexerControl& control, bool completo)
+{
+	if (coincidencias->getSize() == 0)
+		cout << "No se encontraron coincidencias." << endl;
+	else
+	{
+		TrieNode* palabra;
+		coincidencias->goToStart();
+		while (!coincidencias->atEnd())
+		{
+			palabra = control.getWordNode(coincidencias->getElement());
+			cout << coincidencias->getElement() << ":" << palabra->getFrequency() << endl;
+			coincidencias->next();
+		}
+	}
+}
+void ImprimirOpcion4(ostream& modo, int top, IndexerControl& control, bool completo)
+{
+	List<Pair<int, string>>* TOP;
+	TOP = control.getTop(top);
+	cout << "El TOP " << top << " es: " << endl;
+	TOP->goToStart();
+	while (!TOP->atEnd())
+	{
+		Pair<int, string> par = TOP->getElement();
+		cout << par.key << " : " << par.value << endl;
+		TOP->next();
+	}
+	delete TOP;
+}
 int main()
 {
-	BookParser parser;
-	Trie arbol;
-	MaxHeap<Pair<int, string>> heap(1);
-	LineStorage lineas;
+	SetConsoleOutputCP(1252);
+	SetConsoleCP(1252);
+	IndexerControl control;
 	bool continuar = true;
 	try
 	{
 		mensajeBienvenida();
 		string ruta = solicitarArchivo(); 
-		//parser.parseFile(ruta, arbol, heap);
-		parser.parseFile(ruta, arbol, heap, lineas);
+		control.loadBook(ruta);
+		ofstream ignore("ignore.txt");
+		control.loadIgnoreFile("ignore.txt");
+
 		while (continuar)
 		{
 			int op = escogerOpcion();
 			if (op == 1)
 			{
 				string prex = pedirString();
-				for (char& c : prex)
-					toLowercase(c);
+				bool textCompleto = incluirTextoCompleto();
+				int archivoOpantalla = pantallaOarchivo();
+				prex = control.toLower(prex);
 				List<string>* listaPrex;
-				listaPrex = arbol.getMatches(prex);
-				if (listaPrex->getSize() == 0)
-					cout << "No se encontraron coincidencias." << endl;
-				else
+				listaPrex = control.getMatches(prex);
+				if (archivoOpantalla == 1)
+					ImprimirOpcion1(cout, listaPrex, control, textCompleto);
+				if (archivoOpantalla == 2)
 				{
-					listaPrex->goToStart();
-					while (!listaPrex->atEnd())
-					{
-						TrieNode* palabra = arbol.getWordNode(listaPrex->getElement());
-						cout << listaPrex->getElement() << ":" << palabra->getFrequency() << endl;
-						listaPrex->next();
-					}
+					string nombreArchivo = crearArchivo();
+					ofstream archivo(nombreArchivo);
+					ImprimirOpcion1(archivo, listaPrex, control, textCompleto);
+					cout << "El nombre del archivo creado es:  " << nombreArchivo << endl;
 				}
 				delete listaPrex;
 			}
 			else if (op == 2)
 			{
-
 				string buscar = pedirString();
-				for (char& c : buscar)
-					toLowercase(c);
-				TrieNode* coincidencia = arbol.getWordNode(buscar);
-				if (coincidencia == nullptr)
-					cout << "No se encontraron coincidencias." << endl;
-				else
+				bool textCompleto = incluirTextoCompleto();
+				int archivoOpantalla = pantallaOarchivo();
+				string nombreArchivo = crearArchivo();
+				buscar = control.toLower(buscar);
+				TrieNode* coincidencia = control.getWordNode(buscar);
+				if(archivoOpantalla == 1)
+					ImprimirOpcion2(cout, coincidencia, control, textCompleto);
+				if (archivoOpantalla == 2)
 				{
-					cout << "La frecuencia de aparicion de la palabra es: " << coincidencia->getFrequency() << endl;
-					cout << "Las lineas donde pararece son: " << endl;
-					List<int>* lineas;
-					lineas = coincidencia->getLines();
-					lineas->goToStart();
-					while (!lineas->atEnd())
-					{
-						cout << "linea:  " << lineas->getElement() << endl;
-						lineas->next();
-					}
+					string nombreArchivo = crearArchivo();
+					ofstream archivo(nombreArchivo);
+					ImprimirOpcion2(archivo, coincidencia, control, textCompleto);
+					cout << "El nombre del archivo creado es:  " << nombreArchivo << endl;
 				}
-
-				
 			}
 			else if (op == 3)
 			{
 				int letras = 0;
 				string basura;
+				bool textCompleto = incluirTextoCompleto();
+				int archivoOpantalla = pantallaOarchivo();
 				cout << "Digite la cantidad de letras de la palabra a buscar: " << endl;
 				while (letras > 23 || letras < 1)
 				{
+					cout << "Digite la cantidad de letras: " << endl;
 					if (!(cin >> letras))
 					{
 						cin.clear();
@@ -270,38 +346,70 @@ int main()
 						continue;
 					}
 					getline(cin, basura);
-					if (letras > 24)
+					if (letras > 23)
 						cout << "Palabra invalida: El maximo de letras que puede tener una palabra en nuestro idioma es 23." << endl;
 					if (letras < 1)
 						cout << "Palabra invalida: No existen palabras con cero letras o menos" << endl;
 				}
 				List<string>* coincidencias;
-				coincidencias = arbol.getMatchesByLength(letras);
-				if (coincidencias->getSize() == 0)
-					cout << "No se encontraron coincidencias." << endl;
-				else
+				coincidencias = control.getMatchesByLength(letras);
+				if (archivoOpantalla == 1)
+					ImprimirOpcion3(cout, coincidencias, control, textCompleto);
+				if (archivoOpantalla == 2)
 				{
-					TrieNode* palabra;
-					coincidencias->goToStart();
-					while (!coincidencias->atEnd())
-					{
-						palabra = arbol.getWordNode(coincidencias->getElement());
-						cout << coincidencias->getElement() << ":" << palabra->getFrequency() << endl;
-						coincidencias->next();
-					}
+					string nombreArchivo = crearArchivo();
+					ofstream archivo(nombreArchivo);
+					ImprimirOpcion3(archivo, coincidencias, control, textCompleto);
+					cout << "El nombre del archivo creado es:  " << nombreArchivo << endl;
 				}
 				delete coincidencias;
 
 			}
 			else if (op == 4)
 			{
-
+				bool regresar = true;
+				while (regresar)
+				{
+					int seleccion = obteneropcion4();
+					if (seleccion == 1)
+					{
+						bool textCompleto = incluirTextoCompleto();
+						int archivoOpantalla = pantallaOarchivo();
+						int top = 0;
+						string basura;
+						while (top < 1)
+						{
+							cout << "Digite el top a utilizar: " << endl;
+							if (!(cin >> top))
+							{
+								cin.clear();
+								getline(cin, basura);
+								cout << "Por favor limitese a digitar alguno de los caracteres solicitados." << endl;
+								top = 0;
+								continue;
+							}
+							getline(cin, basura);
+							if (top < 1)
+								cout << "No se puede realizar un Top menor que uno." << endl;
+						}
+						if (archivoOpantalla == 1)
+							ImprimirOpcion4(cout, top, control, textCompleto);
+						if (archivoOpantalla == 2)
+						{
+							string nombreArchivo = crearArchivo();
+							ofstream archivo(nombreArchivo);
+							ImprimirOpcion4(archivo, top, control, textCompleto);
+							cout << "El nombre del archivo creado es:  " << nombreArchivo << endl;
+						}
+					}
+					else
+						regresar = false;
+				}
 			}
 			else if (op == 5)
 			{
 				ruta = solicitarArchivo();
-				//parser.parseFile(ruta, arbol, heap);
-				parser.parseFile(ruta, arbol, heap, lineas);
+				control.loadBook(ruta);
 			}
 			else
 			{
