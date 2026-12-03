@@ -40,15 +40,15 @@ void mensajeBienvenida()
 {
 	int op = 0;
 	string basura;
-	cout << "Bienvenido al sistema de busqueda con tries." << endl;
-	cout << "El sistema consiste en que usted pueda realizar diferentes busquedas";
+	cout << "Bienvenido al sistema de búsqueda con tries." << endl;
+	cout << "El sistema consiste en que usted pueda realizar diferentes búsquedas ";
 	cout << "en archivos de texto muy grandes." << endl;
-	cout << "Entre las cosas que puede hacer estan: " << endl;
-	cout << "- Cargar archivos propios" << endl;
-	cout << "- Consultar por prefijos" << endl;
-	cout << "- Buscar palabras" << endl;
-	cout << "- Buscar por cantidad de letras" << endl;
-	cout << "- Buscar palabras mas utilizadas" << endl;
+	cout << "Entre las cosas que puede hacer están: " << endl;
+	cout << "- Cargar archivos propios." << endl;
+	cout << "- Consultar por prefijos." << endl;
+	cout << "- Buscar palabras." << endl;
+	cout << "- Buscar por cantidad de letras." << endl;
+	cout << "- Buscar palabras mas utilizadas." << endl;
 	while (op != 1)
 	{
 		cout << "Cuando desee iniciar digite '1':  " << endl;
@@ -75,10 +75,10 @@ bool validarArchivo(const string& ruta)
 string solicitarArchivo()
 {
 	string archivo;
-	cout << "Escriba la ruta en la que se encuentra el archico a utilizar: " << endl;
+	cout << "Escriba la ruta en la que se encuentra el archivo a utilizar: " << endl;
 	getline(cin, archivo);
 	if (!validarArchivo(archivo))
-		throw runtime_error("La ruta del archivo es invalida");
+		throw runtime_error("La ruta del archivo es inválida.");
 	return archivo;
 }
 int escogerOpcion()
@@ -86,15 +86,15 @@ int escogerOpcion()
 	int op = 0;
 	string basura;
 	cout << "Las opciones a realizar son: " << endl;
-	cout << "1.  Consultar por prefijos" << endl;
-	cout << "2.  Buscar palabras" << endl;
-	cout << "3.  Buscar por cantidad de letras" << endl;
-	cout << "4.  Buscar palabras mas utilizadas" << endl;
-	cout << "5.  Cargar otro archivo" << endl;
+	cout << "1.  Consultar por prefijos." << endl;
+	cout << "2.  Buscar palabra." << endl;
+	cout << "3.  Buscar por cantidad de letras." << endl;
+	cout << "4.  Buscar palabras más utilizadas." << endl;
+	cout << "5.  Cargar otro archivo." << endl;
 	cout << "6.  Salir" << endl;
 	while (op > 6 || op < 1)
 	{
-		cout << "Digite el numero designado a su eleccion: " << endl;
+		cout << "Digite el número designado a su eleccion: " << endl;
 		if (!(cin >> op))
 		{
 			cin.clear();
@@ -173,7 +173,7 @@ string pedirString()
 		cout << "Digite la palabra/prefijo:  " << endl;
 		getline(cin, elemento);
 		if (elemento.empty())
-			cout << "Diguite una palabra/prefijo valido" << endl;
+			cout << "Diguite una palabra/prefijo válido" << endl;
 	}
 	return elemento;
 }
@@ -183,10 +183,10 @@ int obteneropcion4()
 	string basura;
 	cout << "Las opciones a realizar son: " << endl;
 	cout << "1.  Conseguir TOP de palabras." << endl;
-	cout << "2.  Regresar al menu principal" << endl;
+	cout << "2.  Regresar al menú principal" << endl;
 	while (op > 2 || op < 1)
 	{
-		cout << "Digite el numero designado a su eleccion: " << endl;
+		cout << "Digite el número designado a su eleccion: " << endl;
 		if (!(cin >> op))
 		{
 			cin.clear();
@@ -215,7 +215,14 @@ void ImprimirOpcion1(ostream& modo, List<string>* listaPrex, IndexerControl& con
 			modo << listaPrex->getElement() << ":" << palabra->getFrequency() << endl;
 			if (completo)
 			{
-				cout << "Linea: " << palabra->getLines() << endl;
+				List<int>* lineas;
+				lineas = palabra->getLines();
+				lineas->goToStart();
+				while (!lineas->atEnd())
+				{
+					modo << "'" << control.getLine(lineas->getElement()) << "'" << endl;
+					lineas->next();
+				}
 			}
 			listaPrex->next();
 		}
@@ -227,14 +234,14 @@ void ImprimirOpcion2(ostream& modo, TrieNode*& coincidencia, IndexerControl& con
 		modo << "No se encontraron coincidencias." << endl;
 	else
 	{
-		modo << "La frecuencia de aparicion de la palabra es: " << coincidencia->getFrequency() << endl;
-		modo << "Las lineas donde aparece son: " << endl;
+		modo << "La frecuencia de aparición de la palabra es: " << coincidencia->getFrequency() << endl;
+		modo << "Las líneas donde aparece son: " << endl;
 		List<int>* lineas;
 		lineas = coincidencia->getLines();
 		lineas->goToStart();
 		while (!lineas->atEnd())
 		{
-			modo << "linea:  " << lineas->getElement() << endl;
+			modo << "línea:  " << lineas->getElement() << endl;
 			if (completo)
 			{
 				modo << "'" << control.getLine((lineas->getElement())) << "'" << endl;
@@ -255,6 +262,17 @@ void ImprimirOpcion3(ostream& modo, List<string>*& coincidencias, IndexerControl
 		{
 			palabra = control.getWordNode(coincidencias->getElement());
 			cout << coincidencias->getElement() << ":" << palabra->getFrequency() << endl;
+			if (completo)
+			{
+				List<int>* lineas;
+				lineas = palabra->getLines();
+				lineas->goToStart();
+				while (!lineas->atEnd())
+				{
+					modo << "'" << control.getLine(lineas->getElement()) << "'" << endl;
+					lineas->next();
+				}
+			}
 			coincidencias->next();
 		}
 	}
@@ -263,12 +281,24 @@ void ImprimirOpcion4(ostream& modo, int top, IndexerControl& control, bool compl
 {
 	List<Pair<int, string>>* TOP;
 	TOP = control.getTop(top);
-	cout << "El TOP " << top << " es: " << endl;
+	modo << "El TOP " << top << " es: " << endl;
 	TOP->goToStart();
 	while (!TOP->atEnd())
 	{
 		Pair<int, string> par = TOP->getElement();
-		cout << par.key << " : " << par.value << endl;
+		modo << par.key << " : " << par.value << endl;
+		if (completo)
+		{
+			TrieNode* palabra = control.getWordNode(par.value);
+			List<int>* lineas = palabra->getLines();
+			lineas->goToStart();
+			while (!lineas->atEnd())
+			{
+				int num = lineas->getElement();
+				modo << "Línea " << num << ": " << control.getLine(num)<< endl;
+				lineas->next();
+			}
+		}
 		TOP->next();
 	}
 	delete TOP;
@@ -347,9 +377,9 @@ int main()
 					}
 					getline(cin, basura);
 					if (letras > 23)
-						cout << "Palabra invalida: El maximo de letras que puede tener una palabra en nuestro idioma es 23." << endl;
+						cout << "Palabra inválida: El maximo de letras que puede tener una palabra en nuestro idioma es 23." << endl;
 					if (letras < 1)
-						cout << "Palabra invalida: No existen palabras con cero letras o menos" << endl;
+						cout << "Palabra inválida: No existen palabras con cero letras o menos" << endl;
 				}
 				List<string>* coincidencias;
 				coincidencias = control.getMatchesByLength(letras);
