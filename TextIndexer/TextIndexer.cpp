@@ -1,14 +1,14 @@
 /*
 Instituto Tecnologico de Costa Rica
 
-Integrantes:	Owel Jafet Gutiérrez Ortiz,		2026800869
-				Miranda Jiménez Alvarado,		2026008616
+Integrantes:	Owel Jafet GutiÃ©rrez Ortiz,		2026800869
+				Miranda JimÃ©nez Alvarado,		2026008616
 				Keishiro Gabriel Cubero Abe,	2026091245
-				Eduardo Alfonso Moreno Pérez,	2025080891
+				Eduardo Alfonso Moreno PÃ©rez,	2025080891
 
 Profesor : Mauricio Aviles Cisneros
 
-Semana 18 : Proyecto 1 - Indización de Texto con Tries
+Semana 18 : Proyecto 1 - IndizaciÃ³n de Texto con Tries
 
 Fecha de entrega : 01 / 12 / 2026
 
@@ -40,10 +40,10 @@ void mensajeBienvenida()
 {
 	int op = 0;
 	string basura;
-	cout << "Bienvenido al sistema de búsqueda con tries." << endl;
-	cout << "El sistema consiste en que usted pueda realizar diferentes búsquedas ";
+	cout << "Bienvenido al sistema de bÃºsqueda con tries." << endl;
+	cout << "El sistema consiste en que usted pueda realizar diferentes bÃºsquedas ";
 	cout << "en archivos de texto muy grandes." << endl;
-	cout << "Entre las cosas que puede hacer están: " << endl;
+	cout << "Entre las cosas que puede hacer estÃ¡n: " << endl;
 	cout << "- Cargar archivos propios." << endl;
 	cout << "- Consultar por prefijos." << endl;
 	cout << "- Buscar palabras." << endl;
@@ -52,15 +52,15 @@ void mensajeBienvenida()
 	while (op != 1)
 	{
 		cout << "Cuando desee iniciar digite '1':  " << endl;
-		if (!(cin >> op)) 
-		{          
-			cin.clear();             
-			getline(cin, basura);    
+		if (!(cin >> op))
+		{
+			cin.clear();
+			getline(cin, basura);
 			cout << "Por favor limitese a digitar alguno de los caracteres solicitados." << endl;
 			op = 0;
 			continue;
 		}
-		getline(cin, basura);       
+		getline(cin, basura);
 		if (op != 1)
 			cout << "Por favor limitese a digitar alguno de los caracteres solicitados." << endl;
 	}
@@ -78,7 +78,7 @@ string solicitarArchivo()
 	cout << "Escriba la ruta en la que se encuentra el archivo a utilizar: " << endl;
 	getline(cin, archivo);
 	if (!validarArchivo(archivo))
-		throw runtime_error("La ruta del archivo es inválida.");
+		throw runtime_error("La ruta del archivo es invÃ¡lida.");
 	return archivo;
 }
 int escogerOpcion()
@@ -89,12 +89,12 @@ int escogerOpcion()
 	cout << "1.  Consultar por prefijos." << endl;
 	cout << "2.  Buscar palabra." << endl;
 	cout << "3.  Buscar por cantidad de letras." << endl;
-	cout << "4.  Buscar palabras más utilizadas." << endl;
+	cout << "4.  Buscar palabras mÃ¡s utilizadas." << endl;
 	cout << "5.  Cargar otro archivo." << endl;
 	cout << "6.  Salir" << endl;
 	while (op > 6 || op < 1)
 	{
-		cout << "Digite el número designado a su eleccion: " << endl;
+		cout << "Digite el nÃºmero designado a su eleccion: " << endl;
 		if (!(cin >> op))
 		{
 			cin.clear();
@@ -157,7 +157,7 @@ int pantallaOarchivo()
 string crearArchivo()
 {
 	time_t now = time(nullptr); 									   // obtenemos fecha y hora actual
-	tm t; 															  // almacenamos los datos, año, dia, hora, seg
+	tm t; 															  // almacenamos los datos, aÃ±o, dia, hora, seg
 	localtime_s(&t, &now);											 // se convierte a horario local
 	char buffer[32];												// reservamos el espacio para el archivo
 	strftime(buffer, sizeof(buffer), "%Y-%m-%d_%H_%M_%S.txt", &t); // nos permite formatear la fecha
@@ -173,7 +173,7 @@ string pedirString()
 		cout << "Digite la palabra/prefijo:  " << endl;
 		getline(cin, elemento);
 		if (elemento.empty())
-			cout << "Diguite una palabra/prefijo válido" << endl;
+			cout << "Diguite una palabra/prefijo vÃ¡lido" << endl;
 	}
 	return elemento;
 }
@@ -183,10 +183,10 @@ int obteneropcion4()
 	string basura;
 	cout << "Las opciones a realizar son: " << endl;
 	cout << "1.  Conseguir TOP de palabras." << endl;
-	cout << "2.  Regresar al menú principal" << endl;
+	cout << "2.  Regresar al menÃº principal" << endl;
 	while (op > 2 || op < 1)
 	{
-		cout << "Digite el número designado a su eleccion: " << endl;
+		cout << "Digite el nÃºmero designado a su eleccion: " << endl;
 		if (!(cin >> op))
 		{
 			cin.clear();
@@ -201,7 +201,7 @@ int obteneropcion4()
 	}
 	return op;
 }
-void ImprimirOpcion1(ostream& modo, List<string>* listaPrex, Indexer& control, bool completo)
+void ImprimirOpcion1(ostream& modo, List<string>* listaPrex, IndexerControl& control, bool completo)
 {
 	if (listaPrex->getSize() == 0)
 		modo << "No se encontraron coincidencias." << endl;
@@ -220,7 +220,8 @@ void ImprimirOpcion1(ostream& modo, List<string>* listaPrex, Indexer& control, b
 				lineas->goToStart();
 				while (!lineas->atEnd())
 				{
-					modo << "'" << control.getLine(lineas->getElement()) << "'" << endl;
+					int num = lineas->getElement();
+					modo << "LÃ­nea " << num << ": " << control.getLine(num) << endl;
 					lineas->next();
 				}
 			}
@@ -228,32 +229,33 @@ void ImprimirOpcion1(ostream& modo, List<string>* listaPrex, Indexer& control, b
 		}
 	}
 }
-void ImprimirOpcion2(ostream& modo, TrieNode*& coincidencia, Indexer& control, bool completo)
+void ImprimirOpcion2(ostream& modo, TrieNode*& coincidencia, IndexerControl& control, bool completo)
 {
 	if (coincidencia == nullptr)
 		modo << "No se encontraron coincidencias." << endl;
 	else
 	{
-		modo << "La frecuencia de aparición de la palabra es: " << coincidencia->getFrequency() << endl;
-		modo << "Las líneas donde aparece son: " << endl;
+		modo << "La frecuencia de apariciÃ³n de la palabra es: " << coincidencia->getFrequency() << endl;
+		modo << "Las lÃ­neas donde aparece son: " << endl;
 		List<int>* lineas;
 		lineas = coincidencia->getLines();
 		lineas->goToStart();
 		while (!lineas->atEnd())
 		{
-			modo << "línea:  " << lineas->getElement() << endl;
+			int num = lineas->getElement();
+			modo << "lÃ­nea:  " << num << endl;
 			if (completo)
 			{
-				modo << "'" << control.getLine((lineas->getElement())) << "'" << endl;
+				modo << "LÃ­nea " << num << ": " << control.getLine(num) << endl;
 			}
 			lineas->next();
 		}
 	}
 }
-void ImprimirOpcion3(ostream& modo, List<string>*& coincidencias, Indexer& control, bool completo)
+void ImprimirOpcion3(ostream& modo, List<string>*& coincidencias, IndexerControl& control, bool completo)
 {
 	if (coincidencias->getSize() == 0)
-		cout << "No se encontraron coincidencias." << endl;
+		modo << "No se encontraron coincidencias." << endl;
 	else
 	{
 		TrieNode* palabra;
@@ -261,7 +263,7 @@ void ImprimirOpcion3(ostream& modo, List<string>*& coincidencias, Indexer& contr
 		while (!coincidencias->atEnd())
 		{
 			palabra = control.getWordNode(coincidencias->getElement());
-			cout << coincidencias->getElement() << ":" << palabra->getFrequency() << endl;
+			modo << coincidencias->getElement() << ":" << palabra->getFrequency() << endl;
 			if (completo)
 			{
 				List<int>* lineas;
@@ -269,7 +271,8 @@ void ImprimirOpcion3(ostream& modo, List<string>*& coincidencias, Indexer& contr
 				lineas->goToStart();
 				while (!lineas->atEnd())
 				{
-					modo << "'" << control.getLine(lineas->getElement()) << "'" << endl;
+					int num = lineas->getElement();
+					modo << "LÃ­nea " << num << ": " << control.getLine(num) << endl;
 					lineas->next();
 				}
 			}
@@ -277,7 +280,7 @@ void ImprimirOpcion3(ostream& modo, List<string>*& coincidencias, Indexer& contr
 		}
 	}
 }
-void ImprimirOpcion4(ostream& modo, int top, Indexer& control, bool completo)
+void ImprimirOpcion4(ostream& modo, int top, IndexerControl& control, bool completo)
 {
 	List<Pair<int, string>>* TOP;
 	TOP = control.getTop(top);
@@ -295,7 +298,7 @@ void ImprimirOpcion4(ostream& modo, int top, Indexer& control, bool completo)
 			while (!lineas->atEnd())
 			{
 				int num = lineas->getElement();
-				modo << "Línea " << num << ": " << control.getLine(num)<< endl;
+				modo << "LÃ­nea " << num << ": " << control.getLine(num) << endl;
 				lineas->next();
 			}
 		}
@@ -307,14 +310,13 @@ int main()
 {
 	SetConsoleOutputCP(1252);
 	SetConsoleCP(1252);
-	Indexer control;
+	IndexerControl control;
 	bool continuar = true;
 	try
 	{
 		mensajeBienvenida();
-		string ruta = solicitarArchivo(); 
+		string ruta = solicitarArchivo();
 		control.loadBook(ruta);
-		//ofstream ignore("ignorar.txt");
 		control.loadIgnoreFile("books/ignorar.txt");
 
 		while (continuar)
@@ -347,7 +349,7 @@ int main()
 				string nombreArchivo = crearArchivo();
 				buscar = control.toLower(buscar);
 				TrieNode* coincidencia = control.getWordNode(buscar);
-				if(archivoOpantalla == 1)
+				if (archivoOpantalla == 1)
 					ImprimirOpcion2(cout, coincidencia, control, textCompleto);
 				if (archivoOpantalla == 2)
 				{
@@ -377,9 +379,9 @@ int main()
 					}
 					getline(cin, basura);
 					if (letras > 23)
-						cout << "Palabra inválida: El maximo de letras que puede tener una palabra en nuestro idioma es 23." << endl;
+						cout << "Palabra invÃ¡lida: El maximo de letras que puede tener una palabra en nuestro idioma es 23." << endl;
 					if (letras < 1)
-						cout << "Palabra inválida: No existen palabras con cero letras o menos" << endl;
+						cout << "Palabra invÃ¡lida: No existen palabras con cero letras o menos" << endl;
 				}
 				List<string>* coincidencias;
 				coincidencias = control.getMatchesByLength(letras);
