@@ -6,25 +6,10 @@
 #include "Trie.h"
 #include "MaxHeap.h"
 #include "Pair.h"
+#include "LineStorage.h"
 
 class BookParser {
 private:
-    char toLowercase(char c) {
-        switch (static_cast<unsigned char>(c)) {
-        case 0xC1: return static_cast<char>(0xE1); // Á -> á
-        case 0xC9: return static_cast<char>(0xE9); // É -> é
-        case 0xCD: return static_cast<char>(0xED); // Í -> í
-        case 0xD1: return static_cast<char>(0xF1); // Ñ -> ñ
-        case 0xD3: return static_cast<char>(0xF3); // Ó -> ó
-        case 0xDA: return static_cast<char>(0xFA); // Ú -> ú
-        case 0xDC: return static_cast<char>(0xFC); // Ü -> ü
-        default:
-            if (c >= 'A' && c <= 'Z')
-                return c + ('a' - 'A');
-            return c;
-        }   
-    }
-
     void fillHeap(Trie& tree, MaxHeap<Pair<int, std::string>>& heap) {
         List<string>* words = tree.getMatches("");
         words->goToStart();
@@ -39,6 +24,22 @@ private:
     }
 
 public:
+    char toLowercase(char c) {
+        switch (static_cast<unsigned char>(c)) {
+        case 0xC1: return static_cast<char>(0xE1); // Á -> á
+        case 0xC9: return static_cast<char>(0xE9); // É -> é
+        case 0xCD: return static_cast<char>(0xED); // Í -> í
+        case 0xD1: return static_cast<char>(0xF1); // Ñ -> ñ
+        case 0xD3: return static_cast<char>(0xF3); // Ó -> ó
+        case 0xDA: return static_cast<char>(0xFA); // Ú -> ú
+        case 0xDC: return static_cast<char>(0xFC); // Ü -> ü
+        default:
+            if (c >= 'A' && c <= 'Z')
+                return c + ('a' - 'A');
+            return c;
+        }
+    }
+
     void loadIgnoreFile(const std::string& path, Trie& ignored) {
         std::ifstream f(path);
         if (!f.is_open()) {
@@ -68,7 +69,8 @@ public:
         f.close();
     }
 
-    void parseFile(const std::string& filePath, Trie& tree, MaxHeap<Pair<int, std::string>>& heap) {
+    //void parseFile(const std::string& filePath, Trie& tree, MaxHeap<Pair<int, std::string>>& heap) {
+    void parseFile(const std::string & filePath, Trie & tree, MaxHeap<Pair<int, std::string>>&heap, LineStorage & lines) {
         std::ifstream file(filePath);
 
         if (!file.is_open()) {
@@ -78,6 +80,7 @@ public:
 
         tree.clear();
         heap.clear();
+        lines.clear();
 
         std::string line;
         std::string word;
@@ -88,6 +91,7 @@ public:
             //}
 
             lineNumber++;
+            lines.append(line);
             for (char& c : line) {
                 c = this->toLowercase(c);
                 int idx = Trie::rankOf(c);
@@ -111,31 +115,6 @@ public:
         }
         file.close();
         this->fillHeap(tree, heap);
-
-
-        // Testing. Borrar luego.
-
-        List<string>* prefixes = tree.getMatches("ga");
-        //List<string>* prefixes = tree.getMatchesByLength(5);
-        DLinkedList<string>* ll = dynamic_cast<DLinkedList<string>*>(prefixes);
-        if (ll != nullptr) {
-            ll->goToStart();
-            while (!ll->atEnd()) {
-                std::cout << ll->getElement() << " ";
-                ll->next();
-            }
-        }
-
-        DLinkedList<Pair<int, std::string>>* tops = dynamic_cast<DLinkedList<Pair<int, std::string>>*>(heap.getTop(500));
-        tops->goToStart();
-        while (!tops->atEnd()) {
-            Pair<int, std::string> p = tops->getElement();
-            std::cout << "\n" << p.key << " - " << p.value;
-            tops->next();
-        }
-        delete tops;
-
-        // Fin Testing.
     }
 };
 

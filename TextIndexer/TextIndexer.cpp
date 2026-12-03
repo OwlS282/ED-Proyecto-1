@@ -7,6 +7,7 @@
 #include "BookParser.h"
 #include "Trie.h"
 #include "MaxHeap.h"
+#include "Indexer.h"
 
 using std::cout;
 using std::string;
@@ -156,12 +157,14 @@ int main()
 	BookParser parser;
 	Trie arbol;
 	MaxHeap<Pair<int, string>> heap(1);
+	LineStorage lineas;
 	bool continuar = true;
 	try
 	{
 		mensajeBienvenida();
 		string ruta = solicitarArchivo(); 
-		parser.parseFile(ruta, arbol, heap);
+		//parser.parseFile(ruta, arbol, heap);
+		parser.parseFile(ruta, arbol, heap, lineas);
 		while (continuar)
 		{
 			int op = escogerOpcion();
@@ -198,7 +201,8 @@ int main()
 			else if (op == 5)
 			{
 				ruta = solicitarArchivo();
-				parser.parseFile(ruta, arbol, heap);
+				//parser.parseFile(ruta, arbol, heap);
+				parser.parseFile(ruta, arbol, heap, lineas);
 			}
 			else
 			{
