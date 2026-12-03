@@ -1,3 +1,29 @@
+/*
+Instituto Tecnologico de Costa Rica
+
+Integrantes:	Owel Jafet Gutiérrez Ortiz,		2026800869
+                Miranda Jiménez Alvarado,		2026008616
+                Keishiro Gabriel Cubero Abe,	2026091245
+                Eduardo Alfonso Moreno Pérez,	2025080891
+
+Profesor : Mauricio Aviles Cisneros
+
+Semana 18 : Proyecto 1 - Indización de Texto con Tries
+
+Fecha de entrega : 03 / 12 / 2026
+
+*/
+
+/*
+Clase: BookParser
+    Lee un archivo de texto en formato ANSI y lo carga en las estructuras del programa.
+    Procesa el archivo línea por línea: guarda la línea original en el LineStorage,
+    convierte las mayúsculas a minúsculas (incluidas tildes, ü y ñ), separa las palabras
+    y las inserta en el Trie junto con su número de línea. Al terminar llena el MaxHeap
+    con pares (frecuencia, palabra). También carga el archivo "ignorar.txt" en un Trie
+    aparte con las palabras que no deben aparecer en el top.
+*/
+
 #pragma once
 
 #include <iostream>
@@ -10,6 +36,9 @@
 
 class BookParser {
 private:
+    // llena el MaxHeap con un par (frecuencia, palabra) por cada palabra
+    // distinta del Trie. Obtiene todas las palabras con getMatches("") y consulta la
+    // frecuencia de cada una en su nodo. Se llama al final de parseFile.
     void fillHeap(Trie& tree, MaxHeap<Pair<int, std::string>>& heap) {
         List<string>* words = tree.getMatches("");
         words->goToStart();
@@ -24,6 +53,9 @@ private:
     }
 
 public:
+    // devuelve el carácter en minúscula. Convierte A-Z y también las mayúsculas
+    // con tilde (Á, É, Í, Ó, Ú), la Ñ y la Ü, usando sus códigos del formato ANSI.
+    // Cualquier otro carácter se devuelve sin cambios.
     char toLowercase(char c) {
         switch (static_cast<unsigned char>(c)) {
         case 0xC1: return static_cast<char>(0xE1); // Á -> á
@@ -40,6 +72,12 @@ public:
         }
     }
 
+    // carga en el Trie ignored las palabras del archivo de palabras a ignorar
+    // (ignorar.txt). Limpia el Trie antes de cargar. Recorre el archivo línea por línea,
+    // pasa cada carácter a minúscula y separa las palabras en cualquier carácter que no sea
+    // una letra. Las inserta con número de línea 0, porque aquí solo importa saber si la
+    // palabra existe. Si el archivo no se puede abrir, muestra un mensaje y termina sin
+    // modificar nada.
     void loadIgnoreFile(const std::string& path, Trie& ignored) {
         std::ifstream f(path);
         if (!f.is_open()) {
@@ -69,7 +107,13 @@ public:
         f.close();
     }
 
-    //void parseFile(const std::string& filePath, Trie& tree, MaxHeap<Pair<int, std::string>>& heap) {
+    // lee el libro ubicado en filePath y llena las estructuras del programa.
+    // Antes de cargar, limpia el Trie, el MaxHeap y el LineStorage. Procesa el archivo línea
+    // por línea (las líneas vacías cuentan como línea): guarda el texto original en el
+    // LineStorage, pasa los caracteres a minúscula, separa las palabras en cualquier carácter
+    // que no sea una letra y las inserta en el Trie con su número de línea (empieza en 1).
+    // Al terminar llena el MaxHeap con fillHeap. Si el archivo no se puede abrir, muestra
+    // un mensaje y termina sin modificar las estructuras.
     void parseFile(const std::string & filePath, Trie & tree, MaxHeap<Pair<int, std::string>>&heap, LineStorage & lines) {
         std::ifstream file(filePath);
 

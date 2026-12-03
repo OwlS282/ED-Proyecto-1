@@ -1,3 +1,28 @@
+/*
+Instituto Tecnologico de Costa Rica
+
+Integrantes:	Owel Jafet Gutiérrez Ortiz,		2026800869
+				Miranda Jiménez Alvarado,		2026008616
+				Keishiro Gabriel Cubero Abe,	2026091245
+				Eduardo Alfonso Moreno Pérez,	2025080891
+
+Profesor : Mauricio Aviles Cisneros
+
+Semana 18 : Proyecto 1 - Indización de Texto con Tries
+
+Fecha de entrega : 03 / 12 / 2026
+
+*/
+
+/*
+Clase: AVLDictionary
+	Implementación de Dictionary que guarda objetos Pair en un árbol AVL. Es el
+    diccionario que usa cada TrieNode para asociar letras con sus hijos, como cada
+	nodo tiene como máximo 33 hijos el costo es muy bajo.
+    Al devolver las llaves y los valores en orden, mantiene las palabras en orden
+    alfabético.
+*/
+
 #pragma once
 
 #include <stdexcept>

@@ -1,3 +1,27 @@
+/*
+Instituto Tecnologico de Costa Rica
+
+Integrantes:	Owel Jafet Gutiérrez Ortiz,		2026800869
+				Miranda Jiménez Alvarado,		2026008616
+				Keishiro Gabriel Cubero Abe,	2026091245
+				Eduardo Alfonso Moreno Pérez,	2025080891
+
+Profesor : Mauricio Aviles Cisneros
+
+Semana 18 : Proyecto 1 - Indización de Texto con Tries
+
+Fecha de entrega : 01 / 12 / 2026
+
+*/
+
+/*
+Clase: AVLTree
+	Árbol binario de búsqueda autobalanceado. Después de cada inserción o eliminación
+    revisa las alturas de los subárboles y aplica rotaciones simples o dobles si la
+    diferencia es mayor a 1, garantizando búsquedas, inserciones y eliminaciones.
+    No permite elementos repetidos y puede devolver sus elementos en orden.
+*/
+
 #pragma once
 
 #include <iostream>
@@ -66,10 +90,6 @@ private:
 		current->right = removeAux(current->right, element, result);
 		return rebalanceRight(current);
 	}
-
-	// tarea
-	// poner a funcionar ejemplo que inserta n�meros en un �rbol
-	// y los imprime en orden, pero con AVL
 
 	BSTNode<E>* findMin(BSTNode<E>* current) {
 		while (current->left != nullptr)

@@ -1,3 +1,27 @@
+/*
+Instituto Tecnologico de Costa Rica
+
+Integrantes:	Owel Jafet Gutiérrez Ortiz,		2026800869
+				Miranda Jiménez Alvarado,		2026008616
+				Keishiro Gabriel Cubero Abe,	2026091245
+				Eduardo Alfonso Moreno Pérez,	2025080891
+
+Profesor : Mauricio Aviles Cisneros
+
+Semana 18 : Proyecto 1 - Indización de Texto con Tries
+
+Fecha de entrega : 01 / 12 / 2026
+
+*/
+
+/*
+Clase: BSTree
+	Árbol binario de búsqueda sin balanceo. Permite insertar, buscar, eliminar y
+    obtener los elementos en orden. No permite repetidos. Su costo depende de la
+    forma del árbol y puede llegar a O(n) en el peor caso. Es la base de BSTDictionary
+    y no se usa en el flujo actual del proyecto.
+*/
+
 #pragma once
 
 #include <iostream>

@@ -1,3 +1,27 @@
+/*
+Instituto Tecnologico de Costa Rica
+
+Integrantes:	Owel Jafet Gutiérrez Ortiz,		2026800869
+				Miranda Jiménez Alvarado,		2026008616
+				Keishiro Gabriel Cubero Abe,	2026091245
+				Eduardo Alfonso Moreno Pérez,	2025080891
+
+Profesor : Mauricio Aviles Cisneros
+
+Semana 18 : Proyecto 1 - Indización de Texto con Tries
+
+Fecha de entrega : 03 / 12 / 2026
+
+*/
+
+/*
+Clase: DLinkedList
+	Implementación de List como lista doblemente enlazada con nodos centinela al inicio
+    y al final. La posición actual se guarda en un puntero al nodo anterior al elemento
+    actual. Agregar al final es O(1); llegar a una posición específica es O(n). Se usa
+    para las listas de palabras, de números de línea y de resultados de las consultas.
+*/
+
 #pragma once
 
 #include <stdexcept>

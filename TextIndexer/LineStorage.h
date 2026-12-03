@@ -1,3 +1,27 @@
+/*
+Instituto Tecnologico de Costa Rica
+
+Integrantes:	Owel Jafet Gutiérrez Ortiz,		2026800869
+				Miranda Jiménez Alvarado,		2026008616
+				Keishiro Gabriel Cubero Abe,	2026091245
+				Eduardo Alfonso Moreno Pérez,	2025080891
+
+Profesor : Mauricio Aviles Cisneros
+
+Semana 18 : Proyecto 1 - Indización de Texto con Tries
+
+Fecha de entrega : 03 / 12 / 2026
+
+*/
+
+/*
+Clase: LineStorage
+	Almacena el texto original de cada línea del archivo en un arreglo dinámico de
+    strings que se duplica al llenarse. Permite agregar una línea al final y obtener
+    el texto de una línea por su número (empezando en 1) en tiempo constante, lo que
+    evita volver a abrir el archivo al mostrar las líneas donde aparece una palabra.
+*/
+
 #pragma once
 
 #include <string>
@@ -12,6 +36,9 @@ private:
 	int capacity;
 	int size;
 
+	// Duplica la capacidad del arreglo. Crea un arreglo nuevo del doble de tamaño,
+	// copia las líneas existentes, libera el arreglo anterior y actualiza los
+	// atributos. Se llama solo desde append cuando el arreglo está lleno.
 	void grow() {
 		int newCapacity = capacity * 2;
 		string* newLines = new string[newCapacity];
@@ -23,6 +50,8 @@ private:
 	}
 
 public:
+	// Reserva el arreglo de strings con la capacidad inicial indicada y deja el
+	// almacenamiento vacío.
 	LineStorage(int initialCapacity = 1024) {
 		capacity = initialCapacity;
 		lines = new string[capacity];
@@ -34,6 +63,7 @@ public:
 		delete[] lines;
 	}
 
+	// agregamos
 	void append(const string& line) {
 		if (size == capacity)
 			grow();
@@ -56,6 +86,7 @@ public:
 		size = 0;
 	}
 
+	// obtenemos el tamaño
 	int getSize() {
 		return size;
 	}
