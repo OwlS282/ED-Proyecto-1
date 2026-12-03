@@ -134,7 +134,12 @@ int pantallaOarchivo()
 }
 string crearArchivo()
 {
-
+	time_t now = time(nullptr); 									   // obtenemos fecha y hora actual
+	tm t; 															  // almacenamos los datos, año, dia, hora, seg
+	localtime_s(&t, &now);											 // se convierte a horario local
+	char buffer[32];												// reservamos el espacio para el archivo
+	strftime(buffer, sizeof(buffer), "%Y-%m-%d_%H_%M_%S.txt", &t); // nos permite formatear la fecha
+	return string(buffer); 	   									  // return del nombre
 }
 char toLowercase(char c) {
 	switch (static_cast<unsigned char>(c)) {
@@ -150,6 +155,20 @@ char toLowercase(char c) {
 			return c + ('a' - 'A');
 		return c;
 	}
+}
+string pedirString()
+{
+	string elemento = " ";
+	cout << "Digite la palabra/prefijo a utilizar:  " << endl;
+	getline(cin, elemento);
+	while (elemento.empty())
+	{
+		cout << "Digite la palabra/prefijo:  " << endl;
+		getline(cin, elemento);
+		if (elemento.empty())
+			cout << "Diguite una palabra/prefijo valido" << endl;
+	}
+	return elemento;
 }
 int main()
 {
@@ -167,28 +186,87 @@ int main()
 			int op = escogerOpcion();
 			if (op == 1)
 			{
-				string prex;
-				cout << "Digite el prefijo a utilizar" << endl;
-				getline(cin, prex);
+				string prex = pedirString();
 				for (char& c : prex)
 					toLowercase(c);
 				List<string>* listaPrex;
 				listaPrex = arbol.getMatches(prex);
-				listaPrex->goToStart();
-				while (!listaPrex->atEnd())
+				if (listaPrex->getSize() == 0)
+					cout << "No se encontraron coincidencias." << endl;
+				else
 				{
-					cout << listaPrex->getElement() << endl;
-					listaPrex->next();
+					listaPrex->goToStart();
+					while (!listaPrex->atEnd())
+					{
+						TrieNode* palabra = arbol.getWordNode(listaPrex->getElement());
+						cout << listaPrex->getElement() << ":" << palabra->getFrequency() << endl;
+						listaPrex->next();
+					}
 				}
 				delete listaPrex;
 			}
 			else if (op == 2)
 			{
 
+				string buscar = pedirString();
+				for (char& c : buscar)
+					toLowercase(c);
+				TrieNode* coincidencia = arbol.getWordNode(buscar);
+				if (coincidencia == nullptr)
+					cout << "No se encontraron coincidencias." << endl;
+				else
+				{
+					cout << "La frecuencia de aparicion de la palabra es: " << coincidencia->getFrequency() << endl;
+					cout << "Las lineas donde pararece son: " << endl;
+					List<int>* lineas;
+					lineas = coincidencia->getLines();
+					lineas->goToStart();
+					while (!lineas->atEnd())
+					{
+						cout << "linea:  " << lineas->getElement() << endl;
+						lineas->next();
+					}
+				}
+
+				
 			}
 			else if (op == 3)
 			{
-
+				int letras = 0;
+				string basura;
+				cout << "Digite la cantidad de letras de la palabra a buscar: " << endl;
+				while (letras > 23 || letras < 1)
+				{
+					if (!(cin >> letras))
+					{
+						cin.clear();
+						getline(cin, basura);
+						cout << "Por favor limitese a digitar alguno de los caracteres solicitados." << endl;
+						letras = 0;
+						continue;
+					}
+					getline(cin, basura);
+					if (letras > 24)
+						cout << "Palabra invalida: El maximo de letras que puede tener una palabra en nuestro idioma es 23." << endl;
+					if (letras < 1)
+						cout << "Palabra invalida: No existen palabras con cero letras o menos" << endl;
+				}
+				List<string>* coincidencias;
+				coincidencias = arbol.getMatchesByLength(letras);
+				if (coincidencias->getSize() == 0)
+					cout << "No se encontraron coincidencias." << endl;
+				else
+				{
+					TrieNode* palabra;
+					coincidencias->goToStart();
+					while (!coincidencias->atEnd())
+					{
+						palabra = arbol.getWordNode(coincidencias->getElement());
+						cout << coincidencias->getElement() << ":" << palabra->getFrequency() << endl;
+						coincidencias->next();
+					}
+				}
+				delete coincidencias;
 
 			}
 			else if (op == 4)
