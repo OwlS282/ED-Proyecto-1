@@ -201,7 +201,7 @@ int obteneropcion4()
 	}
 	return op;
 }
-void ImprimirOpcion1(ostream& modo, List<string>* listaPrex, IndexerControl& control, bool completo)
+void ImprimirOpcion1(ostream& modo, List<string>* listaPrex, Indexer& control, bool completo)
 {
 	if (listaPrex->getSize() == 0)
 		modo << "No se encontraron coincidencias." << endl;
@@ -229,7 +229,7 @@ void ImprimirOpcion1(ostream& modo, List<string>* listaPrex, IndexerControl& con
 		}
 	}
 }
-void ImprimirOpcion2(ostream& modo, TrieNode*& coincidencia, IndexerControl& control, bool completo)
+void ImprimirOpcion2(ostream& modo, TrieNode*& coincidencia, Indexer& control, bool completo)
 {
 	if (coincidencia == nullptr)
 		modo << "No se encontraron coincidencias." << endl;
@@ -252,7 +252,7 @@ void ImprimirOpcion2(ostream& modo, TrieNode*& coincidencia, IndexerControl& con
 		}
 	}
 }
-void ImprimirOpcion3(ostream& modo, List<string>*& coincidencias, IndexerControl& control, bool completo)
+void ImprimirOpcion3(ostream& modo, List<string>*& coincidencias, Indexer& control, bool completo)
 {
 	if (coincidencias->getSize() == 0)
 		modo << "No se encontraron coincidencias." << endl;
@@ -280,7 +280,7 @@ void ImprimirOpcion3(ostream& modo, List<string>*& coincidencias, IndexerControl
 		}
 	}
 }
-void ImprimirOpcion4(ostream& modo, int top, IndexerControl& control, bool completo)
+void ImprimirOpcion4(ostream& modo, int top, Indexer& control, bool completo)
 {
 	List<Pair<int, string>>* TOP;
 	TOP = control.getTop(top);
@@ -310,7 +310,7 @@ int main()
 {
 	SetConsoleOutputCP(1252);
 	SetConsoleCP(1252);
-	IndexerControl control;
+	Indexer control;
 	bool continuar = true;
 	try
 	{
