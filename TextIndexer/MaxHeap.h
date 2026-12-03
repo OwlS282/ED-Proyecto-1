@@ -26,6 +26,7 @@ Clase: MaxHeap
 #pragma once
 
 #include <stdexcept>
+#include "DLinkedList.h"
 
 using std::runtime_error;
 
@@ -130,8 +131,8 @@ public:
 	}
 
 	List<E>* getTop(int q) {  // muy simple. Puede mejorarse.
+		if (q < 0 || q > this->size) { throw runtime_error("Error, beyond size of the Heap."); }
 		List<E>* res = new DLinkedList<E>();
-		if (q > this->size) { throw runtime_error("Error, beyond size of the Heap."); }
 		
 		for (int i = 0; i < q; i++) {
 			res->append(this->removeMax());
@@ -147,6 +148,10 @@ public:
 	}
 
 	void clear() {
+		E* empty = new E[1024];
+		delete[] elements;
+		elements = empty;
+		capacity = 1024;
 		size = 0;
 	}
 

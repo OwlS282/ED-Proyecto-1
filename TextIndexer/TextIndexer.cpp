@@ -24,6 +24,7 @@ Clase: TextIndexer (main)
 #include <ctime>
 #include <Windows.h>
 #include <stdexcept>
+#include <filesystem>
 #include "BookParser.h"
 #include "Trie.h"
 #include "MaxHeap.h"
@@ -54,6 +55,8 @@ void mensajeBienvenida()
 		cout << "Cuando desee iniciar digite '1':  " << endl;
 		if (!(cin >> op))
 		{
+			if (cin.eof() || cin.bad())
+				throw runtime_error("Fin de entrada.");
 			cin.clear();
 			getline(cin, basura);
 			cout << "Por favor limitese a digitar alguno de los caracteres solicitados." << endl;
@@ -97,6 +100,8 @@ int escogerOpcion()
 		cout << "Digite el número designado a su eleccion: " << endl;
 		if (!(cin >> op))
 		{
+			if (cin.eof() || cin.bad())
+				throw runtime_error("Fin de entrada.");
 			cin.clear();
 			getline(cin, basura);
 			cout << "Por favor limitese a digitar alguno de los caracteres solicitados." << endl;
@@ -120,6 +125,8 @@ bool incluirTextoCompleto()
 		cout << "Digite '1' para si y '2' para no" << endl;
 		if (!(cin >> op))
 		{
+			if (cin.eof() || cin.bad())
+				throw runtime_error("Fin de entrada.");
 			cin.clear();
 			getline(cin, basura);
 			cout << "Por favor limitese a digitar alguno de los caracteres solicitados." << endl;
@@ -142,6 +149,8 @@ int pantallaOarchivo()
 		cout << "Digite '1' para pantalla y '2' para archivo" << endl;
 		if (!(cin >> op))
 		{
+			if (cin.eof() || cin.bad())
+				throw runtime_error("Fin de entrada.");
 			cin.clear();
 			getline(cin, basura);
 			cout << "Por favor limitese a digitar alguno de los caracteres solicitados." << endl;
@@ -154,6 +163,22 @@ int pantallaOarchivo()
 	}
 	return op;
 }
+std::filesystem::path carpetaProyecto()
+{
+	char ruta[MAX_PATH];
+	DWORD longitud = GetModuleFileNameA(nullptr, ruta, MAX_PATH);
+	if (longitud == 0 || longitud == MAX_PATH)
+		throw runtime_error("No se pudo localizar la carpeta del programa.");
+	std::filesystem::path carpeta = std::filesystem::path(ruta).parent_path();
+	while (!std::filesystem::is_directory(carpeta / "books"))
+	{
+		if (carpeta == carpeta.root_path())
+			throw runtime_error("No se encontro la carpeta books junto al programa o en sus carpetas superiores.");
+		carpeta = carpeta.parent_path();
+	}
+	return carpeta;
+}
+
 string crearArchivo()
 {
 	time_t now = time(nullptr); 									   // obtenemos fecha y hora actual
@@ -161,17 +186,55 @@ string crearArchivo()
 	localtime_s(&t, &now);											 // se convierte a horario local
 	char buffer[32];												// reservamos el espacio para el archivo
 	strftime(buffer, sizeof(buffer), "%Y-%m-%d_%H_%M_%S.txt", &t); // nos permite formatear la fecha
-	return string(buffer); 	   									  // return del nombre
+	std::filesystem::path base = carpetaProyecto() / buffer;
+	for (unsigned int i = 0; ; i++)
+	{
+		std::filesystem::path archivo = i == 0 ? base : base.parent_path() /
+			(base.stem().string() + "_" + std::to_string(i) + ".txt");
+		HANDLE creado = CreateFileW(archivo.c_str(), GENERIC_WRITE, 0, nullptr,
+			CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+		if (creado != INVALID_HANDLE_VALUE)
+		{
+			CloseHandle(creado);
+			return archivo.string(); // return del nombre
+		}
+		DWORD error = GetLastError();
+		if (error != ERROR_FILE_EXISTS && error != ERROR_ALREADY_EXISTS)
+			throw runtime_error("No se pudo crear el archivo de salida.");
+	}
 }
+template <typename Imprimir>
+void guardarResultado(Imprimir imprimir)
+{
+	try
+	{
+		string nombreArchivo = crearArchivo();
+		ofstream archivo(nombreArchivo);
+		if (!archivo)
+			throw runtime_error("No se pudo abrir el archivo de salida.");
+		imprimir(archivo);
+		archivo.close();
+		if (!archivo)
+			throw runtime_error("No se pudo escribir el archivo de salida.");
+		cout << "El nombre del archivo creado es:  " << nombreArchivo << endl;
+	}
+	catch (const std::exception& e)
+	{
+		cout << "Error: " << e.what() << endl;
+	}
+}
+
 string pedirString()
 {
 	string elemento = " ";
 	cout << "Digite la palabra/prefijo a utilizar:  " << endl;
-	getline(cin, elemento);
+	if (!getline(cin, elemento))
+		throw runtime_error("Fin de entrada.");
 	while (elemento.empty())
 	{
 		cout << "Digite la palabra/prefijo:  " << endl;
-		getline(cin, elemento);
+		if (!getline(cin, elemento))
+			throw runtime_error("Fin de entrada.");
 		if (elemento.empty())
 			cout << "Diguite una palabra/prefijo válido" << endl;
 	}
@@ -189,6 +252,8 @@ int obteneropcion4()
 		cout << "Digite el número designado a su eleccion: " << endl;
 		if (!(cin >> op))
 		{
+			if (cin.eof() || cin.bad())
+				throw runtime_error("Fin de entrada.");
 			cin.clear();
 			getline(cin, basura);
 			cout << "Por favor limitese a digitar alguno de los caracteres solicitados." << endl;
@@ -317,7 +382,7 @@ int main()
 		mensajeBienvenida();
 		string ruta = solicitarArchivo();
 		control.loadBook(ruta);
-		control.loadIgnoreFile("books/ignorar.txt");
+		control.loadIgnoreFile((carpetaProyecto() / "books" / "ignorar.txt").string());
 
 		while (continuar)
 		{
@@ -334,10 +399,9 @@ int main()
 					ImprimirOpcion1(cout, listaPrex, control, textCompleto);
 				if (archivoOpantalla == 2)
 				{
-					string nombreArchivo = crearArchivo();
-					ofstream archivo(nombreArchivo);
-					ImprimirOpcion1(archivo, listaPrex, control, textCompleto);
-					cout << "El nombre del archivo creado es:  " << nombreArchivo << endl;
+					guardarResultado([&](ostream& archivo) {
+						ImprimirOpcion1(archivo, listaPrex, control, textCompleto);
+					});
 				}
 				delete listaPrex;
 			}
@@ -346,17 +410,15 @@ int main()
 				string buscar = pedirString();
 				bool textCompleto = incluirTextoCompleto();
 				int archivoOpantalla = pantallaOarchivo();
-				string nombreArchivo = crearArchivo();
 				buscar = control.toLower(buscar);
 				TrieNode* coincidencia = control.getWordNode(buscar);
 				if (archivoOpantalla == 1)
 					ImprimirOpcion2(cout, coincidencia, control, textCompleto);
 				if (archivoOpantalla == 2)
 				{
-					string nombreArchivo = crearArchivo();
-					ofstream archivo(nombreArchivo);
-					ImprimirOpcion2(archivo, coincidencia, control, textCompleto);
-					cout << "El nombre del archivo creado es:  " << nombreArchivo << endl;
+					guardarResultado([&](ostream& archivo) {
+						ImprimirOpcion2(archivo, coincidencia, control, textCompleto);
+					});
 				}
 			}
 			else if (op == 3)
@@ -366,11 +428,13 @@ int main()
 				bool textCompleto = incluirTextoCompleto();
 				int archivoOpantalla = pantallaOarchivo();
 				cout << "Digite la cantidad de letras de la palabra a buscar: " << endl;
-				while (letras > 23 || letras < 1)
+				while (letras < 1)
 				{
 					cout << "Digite la cantidad de letras: " << endl;
 					if (!(cin >> letras))
 					{
+						if (cin.eof() || cin.bad())
+							throw runtime_error("Fin de entrada.");
 						cin.clear();
 						getline(cin, basura);
 						cout << "Por favor limitese a digitar alguno de los caracteres solicitados." << endl;
@@ -378,8 +442,6 @@ int main()
 						continue;
 					}
 					getline(cin, basura);
-					if (letras > 23)
-						cout << "Palabra inválida: El maximo de letras que puede tener una palabra en nuestro idioma es 23." << endl;
 					if (letras < 1)
 						cout << "Palabra inválida: No existen palabras con cero letras o menos" << endl;
 				}
@@ -389,10 +451,9 @@ int main()
 					ImprimirOpcion3(cout, coincidencias, control, textCompleto);
 				if (archivoOpantalla == 2)
 				{
-					string nombreArchivo = crearArchivo();
-					ofstream archivo(nombreArchivo);
-					ImprimirOpcion3(archivo, coincidencias, control, textCompleto);
-					cout << "El nombre del archivo creado es:  " << nombreArchivo << endl;
+					guardarResultado([&](ostream& archivo) {
+						ImprimirOpcion3(archivo, coincidencias, control, textCompleto);
+					});
 				}
 				delete coincidencias;
 
@@ -414,6 +475,8 @@ int main()
 							cout << "Digite el top a utilizar: " << endl;
 							if (!(cin >> top))
 							{
+								if (cin.eof() || cin.bad())
+									throw runtime_error("Fin de entrada.");
 								cin.clear();
 								getline(cin, basura);
 								cout << "Por favor limitese a digitar alguno de los caracteres solicitados." << endl;
@@ -428,10 +491,9 @@ int main()
 							ImprimirOpcion4(cout, top, control, textCompleto);
 						if (archivoOpantalla == 2)
 						{
-							string nombreArchivo = crearArchivo();
-							ofstream archivo(nombreArchivo);
-							ImprimirOpcion4(archivo, top, control, textCompleto);
-							cout << "El nombre del archivo creado es:  " << nombreArchivo << endl;
+							guardarResultado([&](ostream& archivo) {
+								ImprimirOpcion4(archivo, top, control, textCompleto);
+							});
 						}
 					}
 					else
@@ -440,15 +502,8 @@ int main()
 			}
 			else if (op == 5)
 			{
-				try
-				{
-					ruta = solicitarArchivo();
-					control.loadBook(ruta);
-				}
-				catch (const runtime_error& e)
-				{
-					cout << "Error: " << e.what() << endl;
-				}
+				ruta = solicitarArchivo();
+				control.loadBook(ruta);
 			}
 			else
 			{

@@ -88,7 +88,7 @@ private:
 		BSTNode<E>* successor = findMin(current->right);
 		swap(current, successor);
 		current->right = removeAux(current->right, element, result);
-		return rebalanceRight(current);
+		return rebalanceLeft(current);
 	}
 
 	BSTNode<E>* findMin(BSTNode<E>* current) {

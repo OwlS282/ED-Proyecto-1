@@ -91,6 +91,8 @@ public:
 	void clearLines() {
 		delete lines;
 		lines = nullptr;
+		frequency = 0;
+		lastSeenLine = 0;
 	}
 	// Retorna true si el nodo tiene un hijo con la letra (rank) indicada.
 	bool contains(unsigned char child) {

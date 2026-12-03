@@ -76,13 +76,12 @@ public:
     // (ignorar.txt). Limpia el Trie antes de cargar. Recorre el archivo línea por línea,
     // pasa cada carácter a minúscula y separa las palabras en cualquier carácter que no sea
     // una letra. Las inserta con número de línea 0, porque aquí solo importa saber si la
-    // palabra existe. Si el archivo no se puede abrir, muestra un mensaje y termina sin
+    // palabra existe. Si el archivo no se puede abrir, lanza un error sin
     // modificar nada.
     void loadIgnoreFile(const std::string& path, Trie& ignored) {
         std::ifstream f(path);
         if (!f.is_open()) {
-            std::cout << "Unable to open ignore file.\n";
-            return;
+            throw std::runtime_error("No se pudo abrir el archivo de palabras a ignorar.");
         }
         ignored.clear();
         std::string line, word;
@@ -104,6 +103,8 @@ public:
                 word.clear();
             }
         }
+        if (f.bad())
+            throw std::runtime_error("Error al leer el archivo de palabras a ignorar.");
         f.close();
     }
 
@@ -112,14 +113,13 @@ public:
     // por línea (las líneas vacías cuentan como línea): guarda el texto original en el
     // LineStorage, pasa los caracteres a minúscula, separa las palabras en cualquier carácter
     // que no sea una letra y las inserta en el Trie con su número de línea (empieza en 1).
-    // Al terminar llena el MaxHeap con fillHeap. Si el archivo no se puede abrir, muestra
-    // un mensaje y termina sin modificar las estructuras.
+    // Al terminar llena el MaxHeap con fillHeap. Si el archivo no se puede abrir, lanza
+    // un error sin modificar las estructuras.
     void parseFile(const std::string & filePath, Trie & tree, MaxHeap<Pair<int, std::string>>&heap, LineStorage & lines) {
         std::ifstream file(filePath);
 
         if (!file.is_open()) {
-            std::cout << "Unable to open file.\n";
-            return;
+            throw std::runtime_error("No se pudo abrir el archivo de texto.");
         }
 
         tree.clear();
@@ -157,6 +157,8 @@ public:
                 word.clear();
             }
         }
+        if (file.bad())
+            throw std::runtime_error("Error al leer el archivo de texto.");
         file.close();
         this->fillHeap(tree, heap);
     }
